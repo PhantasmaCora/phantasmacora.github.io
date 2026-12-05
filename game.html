@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+  <!--insert the contents of your portfolio's <head>  section here-->
+    <title>Doll by Moonlight - JS Game</title>
+    <meta name="description" content="This is a simple game made with JavaScript by Petra Kupinska">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
+
+  <!-- This is some minimum CSS for the game embedded in style tags.-->
+    <style>
+        .logo_pixelate {
+            image-rendering: pixelated;
+            margin: 0 auto 10px;
+        }
+
+        #gameContainer {
+            background: black;
+            padding: 10px;
+            margin: 0px auto 12px;
+            max-width: 512px;
+            box-sizing: content-box;
+        }
+
+        #game {
+            margin: auto;
+        }
+
+        #dialogue {
+            color: white;
+        }
+
+        canvas {
+            margin: auto;
+            background-image: url("images/game/bg0.png");
+            background-repeat: no-repeat;
+            background-size: cover;
+            image-rendering: pixelated;
+        }
+
+        /* CSS Adjustments for Smartphones */
+        @media only screen and (max-width: 768px) {
+            #gameContainer {
+                max-width: 256px;
+            }
+
+            .logo_pixelate {
+                max-width: 100%;
+                height: auto;
+            }
+        }
+
+    </style>
+</head>
+
+<!--Note that the onload attribute includes the JavaScript to start the game. -->
+<body onload="startGame()">
+
+  <!--Insert the <header> and <nav> sections here.-->
+
+    <header>
+        <img src="images/logo.svg" height=150px width=600px alt="Website logo featuring a hand-and-cogwheel icon." class="logo img-fluid">
+    </header>
+
+    <nav>
+        <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="resume.html">Resume</a></li>
+                <li><a href="blender.html">Blender 3D</a></li>
+                <li><a href="web-design.html">Web Design</a></li>
+                <li><a href="game.html">Game</a></li>
+            </ul>
+    </nav>
+
+    <!--Insert the opening <main> tag here. The closing </main> will go at the end of the file.-->
+    <main>
+        <h1>Doll by Moonlight</h1>
+
+        <div class="boxed" id="gameContainer">
+            <img src="images/game/logo.png" height="192px" width="384px" alt="Logo for Doll by Moonlight, showing a pixel-art rendition of a cratered moon." class="logo_pixelate">
+
+            <!--This is the div that JavaScript will put the game into -->
+            <div id="game" ></div>
+
+            <div id="dialogue"></div>
+        </div>
+
+        <!-- This is the JavaScript for the game. Keep it in the <main> section-->
+        <script>
+
+            var scaleFactor = 2;
+            if (window.innerWidth < 768) {
+                scaleFactor = 1;
+            }
+
+            var myGamePawn;
+
+            var currentMap;
+            var allMaps;
+
+            var tileAtlas;
+
+            var quizAnswers;
+            var activeDialogueLine = null;
+            var movementMode = true;
+
+            var image_magda = new Image();
+            image_magda.src = "images/game/magda.png";
+
+            var image_isolde = new Image();
+            image_isolde.src = "images/game/isolde.png";
+
+            var image_weavelyn = new Image();
+            image_weavelyn.src = "images/game/weavelyn.png";
+
+            var image_wardens = new Image();
+            image_wardens.src = "images/game/wardens.png";
+
+            var image_witch = new Image();
+            image_witch.src = "images/game/witch.png";
+
+            var image_ending = new Image();
+            image_ending.src = "images/game/ending.png";
+
+            var image_notes = new Image();
+            image_notes.src = "images/game/choralnotes.png";
+
+            function startGame() {
+                myGamePawn = new gamePawn(10, 16, "images/game/doll_spr.png");
+
+                tileAtlas = new Image();
+                tileAtlas.src = "images/game/tiles.png";
+
+                allMaps = [
+                    new gameMap( // debug empty map #0
+                        [
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+                        ],
+                        [0,0,0,0],
+                        null
+                    ),
+                    new gameMap( // starter map #1
+                        [
+                            1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,
+                            1,0,8,0,0,0,0,0,0,0,0,0,0,8,0,1,
+                            1,0,8,0,0,0,0,0,0,0,0,0,0,8,0,1,
+                            1,0,0,0,0,0,0,0,0,0,0,0,0,8,0,1,
+                            1,0,0,0,0,0,0,0,0,0,0,0,0,8,0,1,
+                            1,0,8,0,0,0,0,0,0,0,0,0,0,8,0,1,
+                            1,0,6,0,8,0,0,0,0,0,0,8,0,6,0,1,
+                            1,0,1,0,1,0,0,0,0,0,0,1,0,1,0,1,
+                            1,7,1,7,1,0,0,0,0,0,0,1,7,1,7,1,
+                            1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+                        ],
+                        [0,0,2,0],
+                        null
+                    ),
+                    new gameMap( // hub map #2
+                        [
+                            1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,
+                            1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,
+                            1,0,2,3,7,7,0,0,0,0,0,0,2,3,0,1,
+                            1,0,4,5,7,7,7,7,7,7,7,7,4,5,0,1,
+                            0,0,0,8,0,0,0,0,0,0,0,0,8,0,0,0,
+                            0,0,0,8,0,0,0,0,0,0,0,0,0,8,0,0,
+                            1,0,2,3,7,7,7,7,0,0,7,7,2,3,0,1,
+                            1,0,4,5,0,0,0,0,0,7,7,7,4,5,0,1,
+                            1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,
+                            1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1
+                        ],
+                        [1,7,5,3],
+                        null
+                    ),
+                    new gameMap( // west connector #3
+                        [
+                            1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,
+                            2,3,2,3,2,3,7,7,7,7,2,3,1,1,1,1,
+                            4,5,4,5,4,5,0,0,0,7,4,5,1,1,1,1,
+                            3,2,3,2,3,0,0,0,0,0,0,1,1,1,1,1,
+                            5,4,5,4,5,0,0,0,0,0,0,0,8,0,0,0,
+                            2,3,2,3,2,3,0,0,0,0,0,0,8,0,0,0,
+                            4,5,4,5,4,5,0,0,0,0,0,0,1,1,1,1,
+                            3,2,3,2,3,2,3,2,3,2,3,1,1,1,1,1,
+                            5,4,5,4,5,4,5,4,5,4,5,1,1,1,1,1,
+                            2,3,2,3,2,3,2,3,2,3,2,3,1,1,1,1
+                        ],
+                        [0,2,4,0],
+                        null
+                    ),
+                    new gameMap( // northwest connector #4
+                        [
+                            1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+                            1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+                            1,1,0,0,0,8,0,0,0,0,0,0,0,0,1,1,
+                            1,1,0,0,0,8,0,0,0,0,0,0,0,0,1,1,
+                            0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,
+                            0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,
+                            1,1,0,0,0,8,0,0,0,0,0,0,0,0,1,1,
+                            1,1,0,6,0,6,0,0,0,0,6,0,6,0,1,1,
+                            1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,
+                            1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1
+                        ],
+                        [3,5,0,6],
+                        null
+                    ),
+                    new gameMap( // north crossroads #5
+                        [
+                            1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,
+                            1,2,3,2,3,0,0,0,0,0,1,1,1,1,1,1,
+                            1,4,5,4,5,0,0,0,0,0,1,1,1,2,3,1,
+                            1,0,0,0,0,0,0,0,0,2,3,2,3,4,5,1,
+                            0,0,0,0,0,0,0,0,0,4,5,4,5,0,0,0,
+                            0,0,0,0,0,0,0,0,2,3,2,3,7,7,0,0,
+                            1,1,1,2,3,2,3,6,4,5,4,5,7,0,0,1,
+                            1,1,1,4,5,4,5,0,6,0,6,0,0,0,1,1,
+                            1,1,1,1,1,1,0,0,0,0,8,0,0,0,1,1,
+                            1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1
+                        ],
+                        [2,13,10,4],
+                        null
+                    ),
+                    new gameMap( // mantis den #6
+                        [
+                            10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,
+                            10,10,11, 0, 0, 0, 0, 0, 0, 0, 9,10,10,10,10,10,
+                            10,11, 0, 0,12, 0, 0, 0, 0, 7, 7, 7, 9,10,11, 1,
+                            10,10,11, 0,13, 0, 0, 0, 0, 0, 9,10,10,11, 1, 1,
+                            10,11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8,
+                            11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 8,
+                            10,10,10,10,10,10,11, 0, 8, 0, 8, 0, 0, 1, 1, 1,
+                            10,11, 0, 9,10,10,10,10,10,10,11, 0, 0, 1, 1, 1,
+                            10,10,10,10,10,10,10,11, 0, 9,10,10,10,10,10,10,
+                            10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10
+                        ],
+                        [0,4,0,0],
+                        new dialogueEncounter([
+                            new dialogueLine("Oh, hello little doll.", image_magda, false, -1),
+                            new dialogueLine("It's dangerous to go alone, you know.", image_magda, false, -1),
+                            new dialogueLine("Though I'm afraid I can't lend you this blade forged by my own hand.", image_magda, false, -1),
+                            new dialogueLine("", image_magda, true, -1),
+                            new dialogueLine("Be careful, there are dangerous creatures about.", image_magda, false, -1),
+                            new dialogueLine("I should know, I'm one of them.", image_magda, false, -1),
+                            new dialogueLine("", image_magda, true, -1),
+                            new dialogueLine("Name's Magdalena.", image_magda, false, -1),
+                            new dialogueLine("I'm told that to the stone wardens, one must speak of river spirits.", image_magda, false, -1),
+                            new dialogueLine("", image_magda, true, 7),
+                        ])
+                    ),
+                    new gameMap( // eastern descent #7
+                        [
+                            1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+                            1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+                            1,1,1,1,6,0,6,0,0,6,0,6,1,1,1,1,
+                            1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,
+                            0,0,0,0,0,0,0,0,0,0,0,0,2,3,1,1,
+                            0,0,0,0,0,0,0,0,0,0,0,0,4,5,1,1,
+                            1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,
+                            1,1,1,1,6,0,0,0,0,0,0,6,1,1,1,1,
+                            1,1,1,1,1,6,0,0,0,0,6,1,1,1,1,1,
+                            1,1,1,1,6,0,0,0,0,0,0,6,1,1,1,1
+                        ],
+                        [8,0,0,2],
+                        null
+                    ),
+                    new gameMap( // southeast chasm #8
+                        [
+                            1,1,1,1,6,0,0,0,0,0,0,6,1,1,1,1,
+                            1,1,1,1,1,6,0,0,0,0,6,1,1,1,1,1,
+                            1,1,1,1,6,0,6,0,0,6,0,6,1,1,1,1,
+                            1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,
+                            1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,
+                            1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,
+                            1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,
+                            1,1,1,1,6,0,6,0,0,6,0,6,1,1,1,1,
+                            1,1,1,1,1,6,0,0,0,0,6,1,1,1,1,1,
+                            1,1,1,1,6,0,0,0,0,0,0,6,1,1,1,1
+                        ],
+                        [9,0,7,0],
+                        null
+                    ),
+                    new gameMap( // centipede lair #9
+                        [
+                            1,1,1,1,6,0,0,0,0,0,0,6,1,1,1,1,
+                            1,1,1,1,1,6,0,0,0,0,6,1,1,1,1,1,
+                            1,1,1,1,6,0,6,0,0,6,0,6,1,1,1,1,
+                            10,10,10,11,0,0,0,0,0,0,0,0,9,10,10,10,
+                            10,11,0,0,0,0,0,0,0,0,0,0,0,0,9,10,
+                            10,11,0,0,0,0,0,14,0,0,0,0,0,0,9,10,
+                            2,3,2,3,0,0,0,15,0,0,0,0,2,3,2,3,
+                            4,5,4,5,0,0,0,0,0,0,0,0,4,5,4,5,
+                            3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,
+                            5,4,5,4,5,4,5,4,5,4,5,4,5,4,5,4
+                        ],
+                        [0,0,8,0],
+                        new dialogueEncounter([
+                            new dialogueLine("An intruder!", image_isolde, false, -1),
+                            new dialogueLine("I'd order my swarm to dismantle you piece by piece, but today is their day off. Khss khss khss.", image_isolde, false, -1),
+                            new dialogueLine("", image_isolde, true, -1),
+                            new dialogueLine("Leave me be, now.", image_isolde, false, -1),
+                            new dialogueLine("", image_isolde, true, -1),
+                            new dialogueLine("Oh you're still here?", image_isolde, false, -1),
+                            new dialogueLine("Isolde Scolopendra Separ, Chair of the High Council.", image_isolde, false, -1),
+                            new dialogueLine("Didn't expect to see something like you here. Khss khss khss.", image_isolde, false, -1),
+                            new dialogueLine("", image_isolde, true, -1),
+                            new dialogueLine("Persistent little poppet, aren't you?", image_isolde, false, -1),
+                            new dialogueLine("...Stone Wardens, you say? Hm. The fallen star-", image_isolde, false, -1),
+                            new dialogueLine("Ah, never mind that, actually.", image_isolde, false, -1),
+                            new dialogueLine("", image_isolde, true, 9)
+                        ])
+                    ),
+                    new gameMap( // choir hall #10
+                        [
+                            2,3,1,1,1,1,0,0,0,0,1,1,1,1,2,3,
+                            4,5,1,0,0,1,0,0,0,0,1,0,0,1,4,5,
+                            2,3,1,21,0,1,0,0,0,0,1,0,21,1,2,3,
+                            4,5,1,0,21,1,0,0,0,0,1,21,0,1,4,5,
+                            2,3,1,21,0,1,0,0,0,0,1,0,21,1,2,3,
+                            4,5,1,0,21,1,0,0,0,0,1,21,0,1,4,5,
+                            2,3,1,21,0,1,0,0,0,0,1,0,21,1,2,3,
+                            4,5,1,0,21,1,0,0,0,0,1,21,0,1,4,5,
+                            2,3,1,0,0,1,0,0,0,0,1,0,0,1,2,3,
+                            4,5,1,1,1,1,0,0,0,0,1,1,1,1,4,5
+                        ],
+                        [5,0,11,0],
+                        new dialogueEncounter([
+                            new dialogueLine("The veiled choir sings on, oblivious to your presence.", image_notes, false, -1),
+                            new dialogueLine("", image_notes, true, 0)
+                        ])
+                    ),
+                    new gameMap( // wardens hall #11
+                        [
+                            1,1,1,1,1,1,16,4,5,16,1,1,1,1,1,1,
+                            1,0,0,0,0,0,17,0,0,18,0,0,0,0,0,1,
+                            1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,
+                            1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,
+                            1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,
+                            1,1,1,6,0,0,0,0,0,0,0,0,6,1,1,1,
+                            2,3,1,1,0,0,0,0,0,0,0,0,1,1,2,3,
+                            4,5,1,1,0,0,0,0,0,0,0,0,1,1,4,5,
+                            2,3,1,1,1,1,0,0,0,0,1,1,1,1,2,3,
+                            4,5,1,1,1,1,0,0,0,0,1,1,1,1,4,5
+                        ],
+                        [10,0,12,0],
+                        new dialogueEncounter([
+                            new dialogueLine("You stand before the Stone Wardens.", image_wardens, false, -1, "start"),
+                            new dialogueLine("1. Artemis<br>2. Hecate<br>3. Demeter<br>(Press a number key to answer.)", image_wardens, false, -1, "input"),
+                            new dialogueLine("1. Dryad<br>2. Sylph<br>3. Naiad<br>(Press a number key to answer.)", image_wardens, false, -1, "input"),
+                            new dialogueLine("1. Wormwood<br>2. Mugwort<br>3. Asphodel<br>(Press a number key to answer.)", image_wardens, false, -1, "input"),
+                            new dialogueLine("The Wardens stand silent. Seems you may have been incorrect...", image_wardens, false, -1, "check"),
+                            new dialogueLine("", image_wardens, true, 0),
+                            new dialogueLine("The way is opened.", image_wardens, false, -1),
+                            new dialogueLine("", image_wardens, true, 6)
+                        ])
+                    ),
+                    new gameMap( // ending #12
+                        [
+                            0,0,0,0,0,0,1,1,1,1,1,7,7,0,0,0,
+                            7,7,7,7,7,7,1,0,0,1,1,7,0,0,0,0,
+                            0,0,0,0,0,0,1,22,0,1,0,0,0,0,0,0,
+                            0,0,0,0,0,0,1,23,0,1,0,0,0,0,0,0,
+                            0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,
+                            0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,
+                            0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,
+                            7,7,6,0,0,0,1,0,0,1,0,0,0,8,0,0,
+                            0,0,1,0,0,0,1,0,0,1,0,0,0,1,0,0,
+                            0,0,1,0,1,0,1,0,0,1,0,0,1,1,0,0
+                        ],
+                        [11,0,0,0],
+                        new dialogueEncounter([
+                            new dialogueLine("My doll!", image_witch, false, -1),
+                            new dialogueLine("Oh darling doll... I've been looking all over for you!", image_witch, false, -1),
+                            new dialogueLine(" ~the end~ ", image_ending, false, 2)
+                        ])
+                    ),
+                    new gameMap( // spider web #13
+                        [
+                            3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,
+                            5,4,5,4,5,4,5,4,5,4,5,4,5,4,5,4,
+                            10,10,10,10,11,0,0,0,0,0,0,9,10,10,10,10,
+                            10,11,0,0,0,0,0,0,0,0,0,0,0,0,9,10,
+                            0,0,0,0,0,0,0,0,0,0,0,19,0,0,9,10,
+                            0,0,0,0,0,0,0,0,0,0,0,20,0,0,9,10,
+                            10,11,0,0,0,0,0,0,0,0,0,0,0,0,9,10,
+                            10,10,10,10,11,0,0,0,0,0,0,9,10,10,10,10,
+                            3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,
+                            5,4,5,4,5,4,5,4,5,4,5,4,5,4,5,4
+                        ],
+                        [0,0,0,5],
+                        new dialogueEncounter([
+                            new dialogueLine("Ah, hello there!", image_weavelyn, false, -1),
+                            new dialogueLine("Don't mind my fellow Councilors' intimidations. They're harmless.", image_weavelyn, false, -1),
+                            new dialogueLine("And I myself only bite those who ask <em>very</em> nicely.", image_weavelyn, false, -1),
+                            new dialogueLine("", image_weavelyn, true, -1),
+                            new dialogueLine("A doll like you, with that facial expression... I bet you're looking for your witch.", image_weavelyn, false, -1),
+                            new dialogueLine("When you face the stone wardens, you'll need to consider which goddess Witches follow in the footsteps of.", image_weavelyn, false, -1),
+                            new dialogueLine("Make a note of that.", image_weavelyn, false, -1),
+                            new dialogueLine("Me? Ah, I'm merely Weavelyn.", image_weavelyn, false, -1),
+                            new dialogueLine("", image_weavelyn, true, 5)
+                        ])
+                    )
+                ]
+
+                currentMap = allMaps[1];
+
+                myGameArea.start();
+            }
+
+            function gamePawn(width, height, image) {
+                this.width = width;
+                this.height = height;
+                this.image = new Image();
+                this.image.src = image;
+
+                this.x = (256 - width) / 2; // start at center screen
+                this.y = (160 - height) / 2;
+
+                this.up = false;
+                this.down = false;
+                this.left = false;
+                this.right = false;
+
+                this.collide = function (vel_x, vel_y) {
+                    var row, col;
+                    // -1 in right and bottom is because image ranges from 0..31
+                    // and not up to 32
+                    var left = this.x - this.width / 2;
+                    var right = this.x + this.width / 2 - 1;
+                    var top = this.y - this.height / 2;
+                    var bottom = this.y + this.height / 2 - 1;
+
+                    // check for collisions on sprite sides
+                    var cl, cr, ct, cb;
+
+                    // if a direct collision is found, we do additional checks to eval whether it's a horizontal or vertical collision (or both).
+                    if (currentMap.isSolidTileAtXY(left, top)) {
+                        cl = currentMap.isSolidTileAtXY(left - 2, top + 2);
+                        ct = currentMap.isSolidTileAtXY(left + 2, top - 2);
+                    }
+
+                    if (currentMap.isSolidTileAtXY(right, top)) {
+                        cr = currentMap.isSolidTileAtXY(right + 2, top + 2);
+                        ct = ct || currentMap.isSolidTileAtXY(right - 2, top - 2);
+                    }
+
+                    if (currentMap.isSolidTileAtXY(right, bottom)) {
+                        cr = currentMap.isSolidTileAtXY(right + 2, bottom - 2);
+                        cb = currentMap.isSolidTileAtXY(right - 2, bottom + 2);
+                    }
+
+                    if (currentMap.isSolidTileAtXY(left, bottom)) {
+                        cl = cl || currentMap.isSolidTileAtXY(left - 2, bottom - 2);
+                        cb = cb || currentMap.isSolidTileAtXY(left + 2, bottom + 2);
+                    }
+
+                    // collisions are handled by clearing the relevant velocity
+                    if (vel_x < 0 && cl) {
+                        vel_x = 0;
+                    }
+                    if (vel_x > 0 && cr) {
+                        vel_x = 0;
+                    }
+                    if (vel_y < 0 && ct) {
+                        vel_y = 0;
+                    }
+                    if (vel_y > 0 && cb) {
+                        vel_y = 0;
+                    }
+
+                    return [vel_x, vel_y];
+                };
+
+                this.update = function() {
+                    if (!movementMode) {
+                        return;
+                    }
+
+                    var vel_x = 0;
+                    var vel_y = 0;
+
+                    if (this.up) {
+                        vel_y -= 2;
+                    }
+                    if (this.down) {
+                        vel_y += 2;
+                    }
+                    if (this.left) {
+                        vel_x -= 2;
+                    }
+                    if (this.right) {
+                        vel_x += 2;
+                    }
+
+                    var collide_result = this.collide(vel_x, vel_y);
+
+                    this.x += collide_result[0];
+                    this.y += collide_result[1];
+
+                    if (vel_y < 0 && this.y < 10) {
+                        currentMap = allMaps[ currentMap.adjacent[2] ];
+                        this.y += 150;
+                    } else if (vel_y > 0 && this.y > 150) {
+                        currentMap = allMaps[ currentMap.adjacent[0] ];
+                        this.y -= 150;
+                    } else if (vel_x < 0 && this.x < 10) {
+                        currentMap = allMaps[ currentMap.adjacent[3] ];
+                        this.x += 246;
+                    } else if (vel_x > 0 && this.x > 246) {
+                        currentMap = allMaps[ currentMap.adjacent[1] ];
+                        this.x -= 246;
+                    }
+                }
+
+                this.draw = function() {
+                    ctx = myGameArea.context;
+
+                    var aframe = 0;
+
+                    if (this.left && !this.right) {
+                        aframe = 3;
+                    } else if (this.right && !this.left) {
+                        aframe = 1;
+                    }
+
+                    if (this.up && !this.down) {
+                        aframe = 2;
+                    } else if (this.down && !this.up) {
+                        aframe = 0;
+                    }
+
+                    ctx.drawImage(this.image,
+                        this.width * aframe, 0, this.width, this.height,
+                        (this.x - this.width / 2) * scaleFactor, (this.y - this.height / 2) * scaleFactor, this.width * scaleFactor, this.height * scaleFactor
+                    );
+
+                }
+            }
+
+            function gameMap(tileArray, adjacent, encounter) {
+                this.cols = 16;
+                this.rows = 10;
+                this.tsize = 16;
+
+                this.adjacent = adjacent;
+
+                this.tileArray = tileArray;
+
+                this.encounter = encounter;
+
+                this.getTile = function (col, row) {
+                    return this.tileArray[row * this.cols + col];
+                },
+                this.isSolidTileAtXY = function (x, y) {
+                    if (x < 0 || y < 0 || x > 256 || y > 160) {
+                        return;
+                    }
+
+                    var col = Math.floor(x / this.tsize);
+                    var row = Math.floor(y / this.tsize);
+
+                    var tile = this.getTile(col, row);
+                    var isSolid = !(tile === 0 || tile === 7 || tile === 8);
+
+                    return isSolid;
+                },
+                this.getCol = function (x) {
+                    return Math.floor(x / this.tsize);
+                },
+                this.getRow = function (y) {
+                    return Math.floor(y / this.tsize);
+                },
+                this.getX = function (col) {
+                    return col * this.tsize;
+                },
+                this.getY = function (row) {
+                    return row * this.tsize;
+                }
+            }
+
+            function dialogueLine(text, pic, ret, loop, quiz="") {
+                this.text = text;
+                this.pic = pic;
+                this.ret = ret;
+                this.loop = loop;
+                this.quiz = quiz;
+            }
+
+            function dialogueEncounter(lines) {
+                this.lines = lines;
+                this.advance = 0;
+                this.next = function () {
+                    movementMode = false;
+
+                    var line = this.lines[this.advance];
+
+                    if (line.quiz === "input") {
+                        activeDialogueLine = line;
+
+                        var dialogue = document.getElementById("dialogue");
+                        dialogue.setHTML(line.text);
+                        return;
+                    } else if (line.quiz === "start") {
+                        quizAnswers = [];
+                    } else if ( line.quiz === "check" ) {
+
+                        var success = true;
+                        if (quizAnswers[0] !== 2) {success=false;}
+                        if (quizAnswers[1] !== 3) {success=false;}
+                        if (quizAnswers[2] !== 1) {success=false;}
+
+                        if (success) {
+                            this.advance += 2;
+                            line = this.lines[this.advance];
+                            currentMap.tileArray[7] = 0;
+                            currentMap.tileArray[8] = 0;
+                        }
+                    }
+
+                    activeDialogueLine = line;
+
+                    var dialogue = document.getElementById("dialogue");
+                    dialogue.setHTML(line.text);
+
+                    if (line.ret) {
+                        movementMode = true;
+                        activeDialogueLine = null;
+                    }
+                    this.advance += 1;
+                    if (line.loop != -1) {
+                        this.advance = line.loop;
+                    }
+                }
+                this.quizInput = function(n) {
+                    var line = this.lines[this.advance];
+
+                    if (line.quiz !== "input") {
+                        return;
+                    }
+
+                    quizAnswers.push(n);
+
+                    console.log(quizAnswers);
+
+                    this.advance += 1;
+                    this.next();
+                }
+            }
+
+            var myGameArea = {
+                canvas : document.createElement("canvas"),
+                start : function() {
+                    this.canvas.width = 256 * scaleFactor;
+                    this.canvas.height = 160 * scaleFactor;
+                    this.canvas.tabIndex = 0;
+                    this.context = this.canvas.getContext("2d");
+                    this.context.imageSmoothingEnabled = false;
+                    var myGame = document.getElementById("game");
+                    myGame.insertBefore(this.canvas, myGame.childNodes[0]);
+
+                    this.canvas.addEventListener( "keydown", function (event) {
+                        switch (event.key) {
+                            case "w":
+                            case "W":
+                            case "ArrowUp":
+                                myGamePawn.up = true;
+                                event.preventDefault();
+                                break;
+                            case "a":
+                            case "A":
+                            case "ArrowLeft":
+                                myGamePawn.left = true;
+                                break;
+                            case "s":
+                            case "S":
+                            case "ArrowDown":
+                                myGamePawn.down = true;
+                                event.preventDefault();
+                                break;
+                            case "d":
+                            case "D":
+                            case "ArrowRight":
+                                myGamePawn.right = true;
+                                break;
+                            case " ":
+                                event.preventDefault();
+                                if (currentMap.encounter) {
+                                    currentMap.encounter.next();
+                                }
+                                break;
+                            case "1":
+                                if (currentMap.encounter) {
+                                    currentMap.encounter.quizInput(1);
+                                }
+                                break;
+                            case "2":
+                                if (currentMap.encounter) {
+                                    currentMap.encounter.quizInput(2);
+                                }
+                                break;
+                            case "3":
+                                if (currentMap.encounter) {
+                                    currentMap.encounter.quizInput(3);
+                                }
+                                break;
+                        }
+                    } );
+
+                    this.canvas.addEventListener( "keyup", function (event) {
+                        switch (event.key) {
+                            case "w":
+                            case "W":
+                            case "ArrowUp":
+                                myGamePawn.up = false;
+                                break;
+                            case "a":
+                            case "A":
+                            case "ArrowLeft":
+                                myGamePawn.left = false;
+                                break;
+                            case "s":
+                            case "S":
+                            case "ArrowDown":
+                                myGamePawn.down = false;
+                                break;
+                            case "d":
+                            case "D":
+                            case "ArrowRight":
+                                myGamePawn.right = false;
+                                break;
+                        }
+                    } );
+
+                    this.frameNo = 0;
+                    this.interval = setInterval(updateGameArea, 20);
+                },
+                clear : function() {
+                    this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                }
+            }
+
+            function updateGameArea() {
+                myGameArea.clear();
+                myGameArea.frameNo += 1;
+
+                for (var tx = 0; tx < currentMap.cols; tx++) {
+                    for (var ty = 0; ty < currentMap.rows; ty++) {
+                        var tile = currentMap.getTile( tx, ty );
+                        myGameArea.context.drawImage(
+                            tileAtlas,
+                            tile * currentMap.tsize,
+                            0,
+                            currentMap.tsize,
+                            currentMap.tsize,
+                            tx * currentMap.tsize * scaleFactor,
+                            ty * currentMap.tsize * scaleFactor,
+                            currentMap.tsize * scaleFactor,
+                            currentMap.tsize * scaleFactor
+                        );
+                    }
+                }
+
+                myGamePawn.update();
+                myGamePawn.draw();
+
+                if (activeDialogueLine) {
+                    myGameArea.context.drawImage(
+                        activeDialogueLine.pic,
+                        0, 0, 256, 160,
+                        0, 0, 256 * scaleFactor, 160 * scaleFactor
+                    );
+                }
+            }
+        </script>
+
+        <p><em>Doll by Moolight</em> is a small game I designed and drew the art for myself.</p>
+
+        <p>You play as a living automaton-doll, lost and seeking to reunite with the witch who created her. This will require navigating a maze and solving some mild puzzles.</p>
+
+        <p>You can move about using the WASD keys, and press Spacebar to talk to any characters present on the current screen. Be aware -- characters may have new dialogue if interacted with repeatedly!!</p>
+
+        <p>A few loose inspirations include Atari's <em>Adventure</em> and the original 1986 <em>Legend of Zelda</em>, though there is no combat mechanics here, just wandering. A knowledge of mythological trivia will aid, though willingness to research substitutes just fine.</p>
+
+        <p>The professor for my HTML and Web Fundamentals course provided JavaScript code for a <em>Flappy Bird</em> clone along with instructions to style it, but I opted to make my own game instead as it would be more impressive of a portfolio item and because <em>Flappy Bird</em> is not fun to play in my opinion.</p>
+
+        <p>I used <a href="https://www.w3schools.com/">W3Schools</a> reference materials heavily in the creation of this game. Some code for tilemap logic was done with help from <a href="https://github.com/mozdevs/gamedev-js-tiles">a Mozilla reference project on GitHub</a>. No generative AI products were used in the making of the game.</p>
+    </main>
+
+    <footer>
+            <div class="inner-footer">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-6 footer-left">
+                            <p>This webpage was created as part of a HTML / Web Fundamentals course I took at Saint Paul College.</p>
+
+                            <p>Every image on this page is of my own creation, with the exception of the footer links (adjacent) which use FontAwesome icons.</p>
+                        </div>
+                        <div class="col-md-6 footer-right">
+                            <p><a href="mailto:petra.kupinskamn@gmail.com" class="footer-link"><i class="fa fa-envelope" aria-hidden="true"></i> Email</a></p>
+                            <p><a href="https://github.com/PhantasmaCora" class="footer-link"><i class="fa fa-github" aria-hidden="true"></i> GitHub</a></p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <p><small>&copy; 2026 Petra Kupinska. All Rights Reserved.</small></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

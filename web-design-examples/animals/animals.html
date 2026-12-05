@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Animal Photography</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+        <meta name="description" content="A webpage showcasing various animal photographs. Created as an exercise for HTML/Web Fundamentals class.">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="animals-style.css">
+    </head>
+    <body>
+        <header>
+            <div class="site-title">Animal Photography</div>
+        </header>
+
+        <nav>
+            <!-- The About and Contact pages are not included in this exercise, so the links have nowhere to lead. -->
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-12">
+                        <img class="hero-image img-fluid" src="images/hero.png" alt="A long-bodied Lemur Frog stepping from one leaf to another." height="400" width="1200">
+                    </div><!--Closes the column-->
+                </div><!--Closes the row-->
+
+                <div class="row middle-row">
+                    <div class="col-lg-2 center-text">
+                        <i class="fa fa-camera" aria-hidden="true"></i>
+                    </div>
+                    <div class="col-lg-8 center-text">
+                        <p>The website features photographs of animals from Pixabay.com. The key to animal photography is patience. It can take a long time to get the right lighting and the best view of the animal. When photographing animals, you do not have a lot of control... You need to wait for them.</p>
+                    </div>
+                    <div class="col-lg-2 center-text">
+                        <i class="fa fa-camera" aria-hidden="true"></i>
+                    </div>
+                </div><!--Closes the row-->
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="gallery">
+
+                            <!-- Big preview image. Starts out matching the first thumbnail below. -->
+                            <div class="preview">
+                                <img id="preview" src="images/fox.png" alt="A fox standing in a snowy environment."  height="600" width="800"/>
+                            </div>
+
+                            <!-- Clickable thumbnails. Clicking one swaps the preview image above. -->
+                            <div class="gallery-thumbnails">
+
+                                <img onclick="document.getElementById('preview').src = document.getElementById('img1').src; document.getElementById('preview').alt = document.getElementById('img1').alt;" id="img1" src="images/fox.png" alt="A fox standing in a snowy environment." />
+
+                                <img onclick="document.getElementById('preview').src = document.getElementById('img2').src; document.getElementById('preview').alt = document.getElementById('img2').alt;" id="img2" src="images/sheep.png" alt="A sheep with large curling horns." />
+
+                                <img onclick="document.getElementById('preview').src = document.getElementById('img3').src; document.getElementById('preview').alt = document.getElementById('img3').alt;" id="img3" src="images/spider.png" alt="Close up of a spider, showcasing its legs, palps, and four eyes." />
+
+                                <img onclick="document.getElementById('preview').src = document.getElementById('img4').src; document.getElementById('preview').alt = document.getElementById('img4').alt;" id="img4" src="images/lizard.png" alt="A lizard with vibrant blue-green scales." />
+
+                                <img onclick="document.getElementById('preview').src = document.getElementById('img5').src; document.getElementById('preview').alt = document.getElementById('img5').alt;" id="img5" src="images/deer.png" alt="A deer with impressive antlers." />
+                            </div>
+                        </div>
+                    </div><!--Closes the column-->
+                </div><!--Closes the row-->
+            </div><!--Closes the container-fluid-->
+        </main>
+
+        <footer>
+            <div class="inner-footer">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h3>Web Design Exercise</h3>
+
+                            <p>I created this Animal Photography web page as a lab assignment in my HTML Fundamentals course. The images are royalty-free photos from pixabay.com. JavaScript was used to make the photo gallery, and Bootstrap columns for responsive layout.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h3>Connect with Animal Photography</h3>
+                            <!-- These links likewise have nowhere to lead as this is an exercise, not a production site. -->
+                            <a href="#" class="footer-link"><i class="fa fa-file-text-o" aria-hidden="true"></i> Read My Resume</a><br>
+                            <a href="#" class="footer-link"><i class="fa fa-linkedin" aria-hidden="true"></i> Visit my LinkedIn</a><br>
+                            <a href="#" class="footer-link"><i class="fa fa-envelope" aria-hidden="true"></i> Email Me</a>
+                        </div>
+                    </div><!--Closes the row-->
+                </div><!--Closes the container-fluid-->
+            </div>
+        </footer>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+</html>

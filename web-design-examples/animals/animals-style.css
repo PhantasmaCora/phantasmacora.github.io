@@ -1,0 +1,198 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Titan+One&display=swap');
+
+/* General Settings */
+
+body {
+    font-family: "Noto Sans", sans-serif;
+    margin: 0;
+    color: #b1e6b6;
+    background-color: #071417;
+}
+
+h1, h2, h3 {
+    font-family: "Titan One", sans-serif;
+}
+
+a:link{
+    color: #7dbda9;
+}
+a:visited{
+    color: #6e5682;
+}
+a:hover{
+    color: #33a396;
+}
+a:active{
+    color: #33a396;
+}
+
+.fa {
+    font-size: 2em;
+}
+
+/* Sections */
+
+header {
+    text-align: center;
+    background: linear-gradient(90deg,rgba(7, 20, 23, 1) 0%, rgba(0, 0, 0, 1) 16%, rgba(0, 0, 0, 1) 84%, rgba(7, 20, 23, 1) 100%);
+}
+
+.site-title {
+    font-family: "Titan One", sans-serif;
+    color: #9c7b51;
+    font-size: 3em;
+}
+
+nav {
+    text-align: center;
+    border-bottom: 5px #63564e solid;
+    background: linear-gradient(90deg,rgba(7, 20, 23, 1) 0%, rgba(0, 0, 0, 1) 16%, rgba(0, 0, 0, 1) 84%, rgba(7, 20, 23, 1) 100%);
+}
+
+nav ul {
+    list-style-type: none;
+    padding: 2px auto;
+}
+
+nav li {
+    display: inline;
+    padding: 10px;
+}
+
+nav a {
+    text-decoration: none;
+}
+
+nav a:link {
+    color: #7dbda9;
+}
+
+nav a:visited {
+    color: #7dbda9;
+}
+
+nav a:hover {
+    color: #33a396;
+}
+
+nav a:active {
+    color: #33a396;
+}
+
+main {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 10px;
+}
+
+.center-text {
+    text-align: center;
+}
+
+main .fa {
+    font-size: 5em;
+    color: #0f614f;
+}
+
+.hero-image {
+    margin: 4px auto;
+    border-top: 2px #63564e solid;
+    padding-top: 4px;
+    border-bottom: 2px #63564e solid;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+}
+
+.middle-row {
+    margin: 12px auto;
+}
+
+.preview img {
+    border: 2px #63564e solid;
+    padding: 4px;
+}
+
+.gallery-thumbnails img {
+    border: 1px #63564e solid;
+    padding: 3px;
+}
+
+footer {
+    text-align: center;
+    border-top: #63564e 5px solid;
+    padding: 20px;
+    background: linear-gradient(90deg,rgba(7, 20, 23, 1) 0%, rgba(0, 0, 0, 1) 16%, rgba(0, 0, 0, 1) 84%, rgba(7, 20, 23, 1) 100%);
+}
+
+.inner-footer {
+    max-width: 1200px;
+    margin: 0px auto;
+}
+
+.footer-link {
+    text-decoration: none;
+    font-size: 1.2em;
+    line-height: 230%;
+}
+
+.footer-link:visited {
+    color: #7dbda9;
+}
+.footer-link:hover{
+    color: #33a396;
+}
+.footer-link:active{
+    color: #33a396;
+}
+
+/* CSS for the JavaScript photo gallery */
+.gallery .preview{
+    width: 100%;
+    height: auto;
+}
+
+.gallery .gallery-thumbnails {
+    margin: 0 auto;
+    text-align: center;
+}
+
+.gallery .gallery-thumbnails img {
+    width: 100px;
+    height: 75px;
+    margin: 3px 10px 10px 0;
+}
+
+.gallery .gallery-thumbnails img:hover {
+    opacity: 0.8;
+    cursor: pointer;
+}
+
+.gallery .preview img#preview {
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto !important;
+    display: block !important;
+}
+
+/* Responsive functionality / Media Queries */
+/*CSS without a media query--applies to all sizes unless overridden*/
+h1{
+    font-size: 3.6em;
+}
+/* CSS Adjustments for Tablets */
+@media only screen and (max-width: 992px) {
+    .site-title {
+        font-size: 1.8em;
+    }
+
+    main .fa {
+        display: none;
+    }
+}
+/* CSS Adjustments for Smartphones */
+@media only screen and (max-width: 768px) {
+    .site-title {
+        font-size: 1.5em;
+    }
+}
+
