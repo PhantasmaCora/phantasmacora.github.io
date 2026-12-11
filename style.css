@@ -34,6 +34,10 @@ a:active {
     font-size: 2em;
 }
 
+.resume {
+    background-color: white;
+}
+
 /* Makes the indicator buttons an on-theme pink */
 .carousel-indicators [data-bs-target] {
     background-color: #ffbfce;
